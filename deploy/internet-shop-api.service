@@ -1,0 +1,19 @@
+[Unit]
+Description=Internet Shop API
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/internet_shop_api_1
+EnvironmentFile=/var/www/internet_shop_api_1/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

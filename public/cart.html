@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Корзина</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="inner-page">
+  <header id="siteHeader"></header>
+  <main class="page-shell">
+    <section class="page-hero">
+      <span class="eyebrow">Ваши заказы</span>
+      <h1>Корзина</h1>
+      <p>Проверьте заказ перед оформлением.</p>
+    </section>
+    <div id="cartList" class="cart-list"></div>
+    <div class="cart-summary">
+      <span>Итого</span>
+      <strong id="cartTotal">0 ₸</strong>
+      <button type="button" id="checkoutBtn">Оформить заказ</button>
+    </div>
+  </main>
+  <script type="module" src="/js/cart.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Управление товарами</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="inner-page">
+  <header id="siteHeader"></header>
+  <main class="page-shell">
+    <section class="page-hero">
+      <span class="eyebrow">Администрирование</span>
+      <h1>Управление товарами</h1>
+      <p>Добавляйте товары и обновляйте каталог.</p>
+    </section>
+    <section class="form-panel create-panel">
+      <h2>Создать товар</h2>
+      <form id="createForm" enctype="multipart/form-data">
+        <div class="form-grid">
+          <label>Название<input name="title" type="text" placeholder="Название" required /></label>
+          <label>Категория<input name="category" type="text" placeholder="Категория" required /></label>
+          <label>Цена, ₸<input name="price" type="number" step="1" placeholder="Цена" required /></label>
+          <label>Остаток<input name="stock" type="number" placeholder="Остаток" value="10" required /></label>
+          <label class="full-width">Описание<textarea name="description" placeholder="Описание" required></textarea></label>
+          <label class="full-width">Изображения (до 10)<input name="images" type="file"
+            accept="image/jpeg,image/png,image/webp" multiple /></label>
+        </div>
+        <button type="submit">Создать товар</button>
+      </form>
+    </section>
+    <section class="admin-products">
+      <h2>Список товаров</h2>
+      <div id="adminList" class="admin-grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

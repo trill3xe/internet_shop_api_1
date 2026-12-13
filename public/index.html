@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Компьютерный магазин</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="catalog-page">
+  <header id="siteHeader"></header>
+
+  <main class="catalog-shell">
+    <section class="catalog-hero">
+      <div>
+        <span class="eyebrow">Комплектующие для ПК</span>
+        <h1>Все для сборки компьютера</h1>
+        <p>Выберите категорию или найдите нужный товар по названию.</p>
+      </div>
+
+      <form id="filterForm" class="catalog-search">
+        <label for="searchInput">Поиск товаров</label>
+        <div class="search-control">
+          <input id="searchInput" type="search" placeholder="Например, видеокарта RTX" />
+          <button type="submit" aria-label="Найти">Найти</button>
+        </div>
+        <div class="price-range">
+          <label for="minPriceInput">Цена от, ₸</label>
+          <input id="minPriceInput" type="number" min="0" step="1" placeholder="0" />
+          <label for="maxPriceInput">до, ₸</label>
+          <input id="maxPriceInput" type="number" min="0" step="1" placeholder="Любая" />
+        </div>
+      </form>
+    </section>
+
+    <section class="category-section" aria-labelledby="categoryHeading">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Каталог</span>
+          <h2 id="categoryHeading">Категории товаров</h2>
+        </div>
+        <button type="button" id="favoritesBtn" class="favorites-filter" aria-pressed="false">
+          <span aria-hidden="true">♥</span>
+          Избранные <span id="favoritesCount">0</span>
+        </button>
+      </div>
+      <div id="categoryGrid" class="category-grid"></div>
+    </section>
+
+    <section class="products-section" aria-labelledby="productsHeading">
+      <div class="section-heading products-heading">
+        <div>
+          <span class="eyebrow" id="catalogLabel">Все товары</span>
+          <h2 id="productsHeading">Популярные товары</h2>
+        </div>
+        <button type="button" id="resetFiltersBtn" class="text-button">Сбросить фильтр</button>
+      </div>
+      <div id="productsGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/catalog.js?v=3"></script>
+</body>
+</html>
