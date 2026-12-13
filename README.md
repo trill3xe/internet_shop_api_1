@@ -1,6 +1,6 @@
 # Internet Shop API
 
-REST API интернет-магазина с клиентским приложением на HTML/CSS/JavaScript.
+REST API интернет-магазина по продаже пк комплектующих с клиентским приложением на HTML/CSS/JavaScript.
 Проект использует Node.js, Express, PostgreSQL, Prisma, JWT/HttpOnly cookie,
 Jest и Supertest.
 
