@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     autoDeploy: true
-    buildCommand: npm ci && npm run db:generate && npm run db:deploy
+    buildCommand: npm ci && npm run db:generate && npm run db:deploy && npm run db:seed
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
