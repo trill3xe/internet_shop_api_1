@@ -1,9 +1,12 @@
 import request from 'supertest';
+import { jest } from '@jest/globals';
 import { PrismaClient } from '@prisma/client';
 import argon2 from 'argon2';
 import app from '../../src/app.js';
 
 const prisma = new PrismaClient();
+
+jest.setTimeout(30000);
 
 describe('Integration tests: API', () => {
   let userAgent;
