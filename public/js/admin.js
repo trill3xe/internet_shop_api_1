@@ -1,10 +1,18 @@
-import { apiFetch, getAuthenticatedUser } from './api.js';
+import { apiFetch, formatKzt, getAuthenticatedUser, showToast } from './api.js';
 import { renderHeader } from './auth.js';
 
 renderHeader();
 
 const listEl = document.getElementById('adminList');
 const createForm = document.getElementById('createForm');
+const ordersListEl = document.getElementById('adminOrdersList');
+
+const orderStatusLabels = {
+  PENDING: 'Ожидает подтверждения',
+  PAID: 'Подтвержден',
+  SHIPPED: 'Отправлен',
+  CANCELLED: 'Отменен',
+};
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -21,7 +29,7 @@ async function checkAdminAccess() {
     window.location.href = '/auth.html';
     return false;
   }
-  if (!user || user.role !== 'ADMIN') {
+  if (user.role !== 'ADMIN') {
     listEl.innerHTML = '<p>Доступ запрещен: требуется роль ADMIN</p>';
     createForm.style.display = 'none';
     return false;
@@ -29,9 +37,90 @@ async function checkAdminAccess() {
   return true;
 }
 
+async function loadAdminOrders() {
+  const { orders } = await apiFetch('/api/orders/admin');
+  if (!orders.length) {
+    ordersListEl.innerHTML = '<p class="empty-state">Заказов пока нет</p>';
+    return;
+  }
+
+  ordersListEl.innerHTML = orders
+    .map(
+      (order) => `
+        <article class="order-card">
+          <div class="order-head">
+            <strong>Заказ #${order.id}</strong>
+            <span>${escapeHtml(order.user.name)} · ${escapeHtml(order.user.email)}</span>
+            <b>${formatKzt(order.total)}</b>
+          </div>
+          <ul class="order-items">
+            ${order.items
+              .map(
+                (item) => `
+                  <li>
+                    ${item.product.imageUrl ? `<img src="${escapeHtml(item.product.imageUrl)}" alt="${escapeHtml(item.product.title)}" />` : ''}
+                    <span>${escapeHtml(item.product.title)}</span>
+                    <span>Количество: ${item.quantity} · ${formatKzt(item.price)} за шт.</span>
+                  </li>`
+              )
+              .join('')}
+          </ul>
+          <div class="order-status-control">
+            <label>Статус заказа
+              <select data-order-status="${order.id}">
+                ${Object.entries(orderStatusLabels)
+                  .map(([value, label]) => `<option value="${value}" ${order.status === value ? 'selected' : ''}>${label}</option>`)
+                  .join('')}
+              </select>
+            </label>
+            ${order.status === 'PENDING'
+              ? `<button type="button" data-confirm-order="${order.id}">Подтвердить заказ</button>`
+              : ''}
+            <button type="button" data-save-order="${order.id}">Сохранить статус</button>
+          </div>
+        </article>
+      `
+    )
+    .join('');
+
+  ordersListEl.querySelectorAll('[data-save-order]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const orderId = button.dataset.saveOrder;
+      const select = ordersListEl.querySelector(`[data-order-status="${orderId}"]`);
+      try {
+        await apiFetch(`/api/orders/${orderId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: select.value }),
+        });
+        showToast('Статус заказа обновлен');
+        await loadAdminOrders();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  });
+
+  ordersListEl.querySelectorAll('[data-confirm-order]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const orderId = button.dataset.confirmOrder;
+      try {
+        await apiFetch(`/api/orders/${orderId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'PAID' }),
+        });
+        showToast('Заказ подтвержден');
+        await loadAdminOrders();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  });
+}
+
 async function loadProducts() {
   if (!(await checkAdminAccess())) return;
 
+  await loadAdminOrders();
   const { products } = await apiFetch('/api/products');
   listEl.innerHTML = products
     .map(
@@ -72,7 +161,7 @@ async function loadProducts() {
         });
         await loadProducts();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     });
   });
@@ -84,7 +173,7 @@ async function loadProducts() {
         await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
         await loadProducts();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     });
   });
@@ -100,8 +189,8 @@ createForm.addEventListener('submit', async (e) => {
     createForm.reset();
     await loadProducts();
   } catch (err) {
-    alert(err.message);
+    showToast(err.message, 'error');
   }
 });
 
-loadProducts().catch((err) => alert(err.message));
+loadProducts().catch((err) => showToast(err.message, 'error'));

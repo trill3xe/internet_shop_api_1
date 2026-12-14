@@ -12,6 +12,7 @@ describe('Integration tests: API', () => {
   let userAgent;
   let adminAgent;
   let productId;
+  let orderId;
 
   beforeAll(async () => {
     await prisma.review.deleteMany();
@@ -46,6 +47,11 @@ describe('Integration tests: API', () => {
   });
 
   afterAll(async () => {
+    await prisma.review.deleteMany();
+    await prisma.orderItem.deleteMany();
+    await prisma.order.deleteMany();
+    await prisma.product.deleteMany();
+    await prisma.user.deleteMany();
     await prisma.$disconnect();
   });
 
@@ -118,9 +124,9 @@ describe('Integration tests: API', () => {
   test('201: POST /api/products админом создает товар', async () => {
     const res = await adminAgent
       .post('/api/products')
-      .field('title', 'Test Jacket')
-      .field('description', 'Black jacket')
-      .field('category', 'outerwear')
+      .field('title', 'Test Product')
+      .field('description', 'Test product description')
+      .field('category', 'test')
       .field('price', '200')
       .field('stock', '10')
       .attach('images', Buffer.from('first-image'), {
@@ -176,10 +182,25 @@ describe('Integration tests: API', () => {
       .send({ items: [{ productId, quantity: 2 }] });
     expect(res.status).toBe(201);
     expect(res.body.order.total).toBe(400);
+    orderId = res.body.order.id;
   });
 
   test('200: GET /api/orders/my возвращает заказы пользователя', async () => {
     const res = await userAgent.get('/api/orders/my');
+    expect(res.status).toBe(200);
+    expect(res.body.orders.length).toBeGreaterThan(0);
+  });
+
+  test('200: администратор подтверждает заказ', async () => {
+    const res = await adminAgent
+      .patch(`/api/orders/${orderId}/status`)
+      .send({ status: 'PAID' });
+    expect(res.status).toBe(200);
+    expect(res.body.order.status).toBe('PAID');
+  });
+
+  test('200: администратор получает все заказы', async () => {
+    const res = await adminAgent.get('/api/orders/admin');
     expect(res.status).toBe(200);
     expect(res.body.orders.length).toBeGreaterThan(0);
   });

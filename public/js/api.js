@@ -11,7 +11,12 @@ export function clearSession() {
 
 export function getUser() {
   const raw = localStorage.getItem(USER_KEY);
-  return raw ? JSON.parse(raw) : null;
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    clearSession();
+    return null;
+  }
 }
 
 export async function getAuthenticatedUser() {
@@ -19,7 +24,7 @@ export async function getAuthenticatedUser() {
     credentials: 'same-origin',
   });
 
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 404) {
     clearSession();
     return null;
   }
@@ -85,6 +90,28 @@ export function formatKzt(value) {
     currency: 'KZT',
     maximumFractionDigits: 0,
   }).format(Number(value));
+}
+
+export function showToast(message, type = 'success') {
+  let container = document.getElementById('toastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toastContainer';
+    container.className = 'toast-container';
+    container.setAttribute('aria-live', 'polite');
+    document.body.append(container);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  container.append(toast);
+
+  requestAnimationFrame(() => toast.classList.add('is-visible'));
+  setTimeout(() => {
+    toast.classList.remove('is-visible');
+    setTimeout(() => toast.remove(), 250);
+  }, 3200);
 }
 
 export async function apiFetch(url, options = {}) {

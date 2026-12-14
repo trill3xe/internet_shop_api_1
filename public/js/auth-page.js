@@ -1,4 +1,4 @@
-import { apiFetch, setSession } from './api.js';
+import { apiFetch, setSession, showToast } from './api.js';
 import { renderHeader } from './auth.js';
 
 renderHeader();
@@ -40,7 +40,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     setSession(data.user);
     window.location.href = '/index.html';
   } catch (err) {
-    alert(err.message);
+    showToast(err.message, 'error');
   }
 });
 
@@ -56,6 +56,6 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
     setSession(data.user);
     window.location.href = '/index.html';
   } catch (err) {
-    alert(err.message);
+    showToast(err.message, 'error');
   }
 });

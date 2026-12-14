@@ -1,4 +1,4 @@
-import { addItemToCart, apiFetch, formatKzt, getAuthenticatedUser } from './api.js';
+import { addItemToCart, apiFetch, formatKzt, getAuthenticatedUser, showToast } from './api.js';
 import { renderHeader } from './auth.js';
 
 renderHeader();
@@ -181,9 +181,9 @@ async function loadProduct() {
   const addBtn = document.getElementById('addBtn');
   addBtn?.addEventListener('click', () => {
     if (addItemToCart(product)) {
-      alert('Добавлено в корзину');
+      showToast('Товар добавлен в корзину');
     } else {
-      alert('Достигнут доступный остаток товара');
+      showToast('Достигнут доступный остаток товара', 'error');
     }
   });
 

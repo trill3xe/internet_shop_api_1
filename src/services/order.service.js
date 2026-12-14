@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
+const ORDER_STATUSES = new Set(['PENDING', 'PAID', 'SHIPPED', 'CANCELLED']);
 
 function createError(statusCode, message) {
   const err = new Error(message);
@@ -83,6 +84,48 @@ export async function getUserOrders(userId) {
     where: { userId },
     orderBy: { createdAt: 'desc' },
     include: {
+      items: {
+        include: { product: true },
+      },
+    },
+  });
+}
+
+export async function getAllOrders() {
+  return prisma.order.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: {
+      user: {
+        select: { id: true, name: true, email: true },
+      },
+      items: {
+        include: { product: true },
+      },
+    },
+  });
+}
+
+export async function updateOrderStatus(id, status) {
+  const orderId = Number(id);
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    throw createError(400, 'Некорректный ID заказа');
+  }
+  if (!ORDER_STATUSES.has(status)) {
+    throw createError(400, 'Некорректный статус заказа');
+  }
+
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) {
+    throw createError(404, 'Заказ не найден');
+  }
+
+  return prisma.order.update({
+    where: { id: orderId },
+    data: { status },
+    include: {
+      user: {
+        select: { id: true, name: true, email: true },
+      },
       items: {
         include: { product: true },
       },

@@ -348,6 +348,39 @@ body {
   text-align: center;
 }
 
+.toast-container {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  padding: 14px 18px;
+  border: 1px solid #b9d9c5;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f6b40;
+  box-shadow: 0 10px 30px rgba(24, 33, 47, .16);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .25s, transform .25s;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-error {
+  border-color: #ecc0c7;
+  color: #b4233a;
+}
+
 nav {
   display: flex;
   gap: 10px;
@@ -835,6 +868,21 @@ button {
   font-weight: 700;
 }
 
+.order-status.status-paid {
+  background: #e5f7ec;
+  color: #207944;
+}
+
+.order-status.status-shipped {
+  background: #e6efff;
+  color: #315fa8;
+}
+
+.order-status.status-cancelled {
+  background: #fdebee;
+  color: #b4233a;
+}
+
 .order-items {
   display: grid;
   gap: 12px;
@@ -854,6 +902,46 @@ button {
   width: 52px;
   height: 52px;
   object-fit: contain;
+}
+
+.admin-orders {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.order-status-control {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+  padding: 18px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.order-status-control label {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.order-status-control select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #bfd4e2;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.order-status-control button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
 }
 
 .auth-shell {
@@ -1007,6 +1095,28 @@ button {
 }
 
 @media (max-width: 760px) {
+  #siteHeader nav {
+    gap: 6px;
+    padding: 10px 16px;
+  }
+
+  #siteHeader nav a {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+
+  #siteHeader nav #userInfo {
+    width: 100%;
+    margin-left: 0;
+    padding: 8px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  #siteHeader nav button {
+    margin-left: auto;
+  }
+
   .catalog-shell {
     padding: 24px 16px 60px;
   }
@@ -1116,5 +1226,142 @@ button {
   .reviews-heading {
     align-items: start;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .catalog-hero h1,
+  .page-hero h1 {
+    font-size: 32px;
+  }
+
+  .category-grid,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-card {
+    grid-template-columns: 70px 1fr;
+    text-align: left;
+  }
+
+  .category-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0;
+  }
+
+  .section-heading {
+    flex-direction: column;
+  }
+
+  .favorites-filter,
+  .text-button {
+    align-self: flex-start;
+  }
+
+  .search-control {
+    flex-direction: column;
+  }
+
+  .search-control input {
+    min-height: 44px;
+    padding: 10px;
+  }
+
+  .search-control button {
+    width: 100%;
+  }
+
+  .price-range {
+    grid-template-columns: 1fr;
+  }
+
+  .card-actions,
+  .admin-actions {
+    flex-direction: column;
+  }
+
+  .card-actions a,
+  .card-actions button,
+  .admin-actions button {
+    width: 100%;
+  }
+
+  .cart-item {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-item-image {
+    width: 100%;
+    height: 180px;
+  }
+
+  .quantity-controls,
+  .delete-button {
+    grid-column: 1;
+  }
+
+  .cart-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-summary strong,
+  .cart-summary button {
+    grid-column: 1;
+  }
+
+  .order-head {
+    grid-template-columns: 1fr;
+  }
+
+  .order-head b,
+  .order-head .order-status {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .order-items li {
+    grid-template-columns: 44px 1fr;
+  }
+
+  .order-items li > span:last-child {
+    grid-column: 2;
+  }
+
+  .order-items img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .order-status-control {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .order-status-control button {
+    width: 100%;
+  }
+
+  .auth-tabs,
+  .auth-grid {
+    width: 100%;
+  }
+
+  .form-panel {
+    padding: 22px 18px;
+  }
+
+  .admin-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-gallery img {
+    height: 160px;
+  }
+
+  .toast-container {
+    right: 16px;
+    bottom: 16px;
   }
 }

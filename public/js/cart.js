@@ -1,4 +1,4 @@
-import { apiFetch, formatKzt, getAuthenticatedUser, getCart, saveCart } from './api.js';
+import { apiFetch, formatKzt, getAuthenticatedUser, getCart, saveCart, showToast } from './api.js';
 import { renderHeader } from './auth.js';
 
 renderHeader();
@@ -47,7 +47,7 @@ function renderCart() {
       if (action === 'inc') {
         const stock = Number(nextCart[idx].stock);
         if (Number.isInteger(stock) && stock >= 0 && nextCart[idx].quantity >= stock) {
-          alert('Достигнут доступный остаток товара');
+          showToast('Достигнут доступный остаток товара', 'error');
           return;
         }
         nextCart[idx].quantity += 1;
@@ -72,7 +72,7 @@ checkoutBtn.addEventListener('click', async () => {
 
   const cart = getCart();
   if (!cart.length) {
-    alert('Корзина пуста');
+    showToast('Корзина пуста', 'error');
     return;
   }
 
@@ -88,10 +88,10 @@ checkoutBtn.addEventListener('click', async () => {
     });
     saveCart([]);
     renderCart();
-    alert('Заказ оформлен');
+    showToast('Заказ оформлен');
     window.location.href = '/orders.html';
   } catch (err) {
-    alert(err.message);
+    showToast(err.message, 'error');
   }
 });
 

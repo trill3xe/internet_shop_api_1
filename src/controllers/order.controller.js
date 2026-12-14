@@ -17,3 +17,21 @@ export async function myOrders(req, res, next) {
     return next(err);
   }
 }
+
+export async function adminOrders(_req, res, next) {
+  try {
+    const orders = await orderService.getAllOrders();
+    return res.status(200).json({ orders });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateStatus(req, res, next) {
+  try {
+    const order = await orderService.updateOrderStatus(req.params.id, req.body.status);
+    return res.status(200).json({ order });
+  } catch (err) {
+    return next(err);
+  }
+}

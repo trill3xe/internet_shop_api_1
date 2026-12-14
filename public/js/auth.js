@@ -1,4 +1,4 @@
-import { apiFetch, clearSession, getAuthenticatedUser, getUser, updateCartCounter } from './api.js';
+import { apiFetch, clearSession, getAuthenticatedUser, getUser, showToast } from './api.js';
 
 export async function renderHeader() {
   const cachedUser = getUser();
@@ -7,19 +7,18 @@ export async function renderHeader() {
   if (!header) return;
 
   function render(user) {
+    const roleLabel = user?.role === 'ADMIN' ? 'Администратор' : 'Клиент';
     header.innerHTML = `
     <nav>
       <a href="/index.html">Каталог</a>
-      <a href="/cart.html">Корзина (<span id="cartCount">0</span>)</a>
+      <a href="/cart.html">Корзина</a>
       <a href="/orders.html">Мои заказы</a>
       ${user && user.role === 'ADMIN' ? '<a href="/admin.html">Админка</a>' : ''}
       ${!user ? '<a href="/auth.html">Вход / Регистрация</a>' : ''}
-      <span id="userInfo">${user ? `${user.name} (${user.role})` : 'Гость'}</span>
+      <span id="userInfo">${user ? `${user.name} (${roleLabel})` : 'Гость'}</span>
       ${user ? '<button type="button" id="logoutBtn">Выйти</button>' : ''}
     </nav>
   `;
-
-    updateCartCounter();
 
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
@@ -29,7 +28,7 @@ export async function renderHeader() {
           clearSession();
           window.location.href = '/auth.html';
         } catch (error) {
-          alert(error.message);
+          showToast(error.message, 'error');
         }
       });
     }

@@ -1,4 +1,4 @@
-import { addItemToCart, apiFetch, formatKzt } from './api.js';
+import { addItemToCart, apiFetch, formatKzt, showToast } from './api.js';
 import { renderHeader } from './auth.js';
 
 renderHeader();
@@ -37,14 +37,17 @@ let products = [];
 
 function getFavorites() {
   try {
-    return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+    const value = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+    return Array.isArray(value)
+      ? [...new Set(value.filter(Number.isInteger))]
+      : [];
   } catch {
     return [];
   }
 }
 
 function saveFavorites(ids) {
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify([...new Set(ids)]));
   updateFavorites();
 }
 
@@ -60,6 +63,7 @@ function toggleFavorite(id) {
   const next = ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
   saveFavorites(next);
   renderProducts();
+  showToast(next.includes(id) ? 'Товар добавлен в избранные' : 'Товар удален из избранных');
 }
 
 function escapeHtml(value) {
@@ -169,8 +173,11 @@ function renderProducts() {
   grid.querySelectorAll('[data-add-id]').forEach((button) => {
     button.addEventListener('click', () => {
       const found = products.find((item) => item.id === Number(button.dataset.addId));
-      if (found && !addItemToCart(found)) {
-        alert('Достигнут доступный остаток товара');
+      if (!found) return;
+      if (addItemToCart(found)) {
+        showToast('Товар добавлен в корзину');
+      } else {
+        showToast('Достигнут доступный остаток товара', 'error');
       }
     });
   });
@@ -190,6 +197,14 @@ async function loadProducts() {
   const query = params.toString();
   const response = await apiFetch(`/api/products${query ? `?${query}` : ''}`);
   products = response.products;
+
+  if (!search && !selectedCategoryQuery && minPrice === '' && maxPrice === '') {
+    const currentIds = new Set(products.map((product) => product.id));
+    const validFavorites = getFavorites().filter((id) => currentIds.has(id));
+    if (validFavorites.length !== getFavorites().length) {
+      saveFavorites(validFavorites);
+    }
+  }
 
   catalogLabel.textContent = selectedCategory || (favoritesOnly ? 'Избранные' : 'Все товары');
   productsHeading.textContent = selectedCategory
@@ -228,7 +243,7 @@ favoritesBtn.addEventListener('click', () => {
   maxPriceInput.value = '';
   updateFavorites();
   renderCategories();
-  loadProducts().catch((error) => alert(error.message));
+  loadProducts().catch((error) => showToast(error.message, 'error'));
 });
 
 resetBtn.addEventListener('click', () => {
@@ -250,4 +265,4 @@ loadProducts()
       scrollToProducts();
     }
   })
-  .catch((error) => alert(error.message));
+  .catch((error) => showToast(error.message, 'error'));

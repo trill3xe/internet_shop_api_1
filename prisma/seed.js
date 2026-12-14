@@ -9,7 +9,11 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: 'admin@shop.local' },
-    update: {},
+    update: {
+      name: 'Admin',
+      password: adminPassword,
+      role: 'ADMIN',
+    },
     create: {
       email: 'admin@shop.local',
       name: 'Admin',
@@ -20,7 +24,11 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: 'user@shop.local' },
-    update: {},
+    update: {
+      name: 'Customer',
+      password: userPassword,
+      role: 'USER',
+    },
     create: {
       email: 'user@shop.local',
       name: 'Customer',
@@ -167,7 +175,7 @@ async function main() {
       stock: 15,
       category: 'Жесткие диски',
       imageUrl: '/images/hardware/hdd.jpg',
-      gallery: ['/images/hardware/hdd.jpg', '/images/hardware/hdd-2.jpg'],
+      gallery: ['/images/hardware/hdd.jpg'],
     },
     {
       title: 'WD Blue 4TB',
@@ -175,8 +183,8 @@ async function main() {
       price: 64995,
       stock: 9,
       category: 'Жесткие диски',
-      imageUrl: '/images/hardware/hdd-2.jpg',
-      gallery: ['/images/hardware/hdd-2.jpg', '/images/hardware/hdd.jpg'],
+      imageUrl: '/images/hardware/hdd.jpg',
+      gallery: ['/images/hardware/hdd.jpg'],
     },
     {
       title: 'Corsair RM850e 850W',
@@ -185,7 +193,7 @@ async function main() {
       stock: 10,
       category: 'Блоки питания',
       imageUrl: '/images/hardware/power-supply.jpg',
-      gallery: ['/images/hardware/power-supply.jpg', '/images/hardware/power-supply-2.jpg'],
+      gallery: ['/images/hardware/power-supply.jpg'],
     },
     {
       title: 'be quiet! Pure Power 12 M 750W',
@@ -193,8 +201,8 @@ async function main() {
       price: 74995,
       stock: 8,
       category: 'Блоки питания',
-      imageUrl: '/images/hardware/power-supply-2.jpg',
-      gallery: ['/images/hardware/power-supply-2.jpg', '/images/hardware/power-supply.jpg'],
+      imageUrl: '/images/hardware/power-supply.jpg',
+      gallery: ['/images/hardware/power-supply.jpg'],
     },
     {
       title: 'NZXT H5 Flow',
@@ -203,7 +211,7 @@ async function main() {
       stock: 7,
       category: 'Корпуса',
       imageUrl: '/images/hardware/case.jpg',
-      gallery: ['/images/hardware/case.jpg', '/images/hardware/case-2.jpg'],
+      gallery: ['/images/hardware/case.jpg'],
     },
     {
       title: 'Fractal Design Meshify 2',
@@ -211,8 +219,8 @@ async function main() {
       price: 109995,
       stock: 5,
       category: 'Корпуса',
-      imageUrl: '/images/hardware/case-2.jpg',
-      gallery: ['/images/hardware/case-2.jpg', '/images/hardware/case.jpg'],
+      imageUrl: '/images/hardware/case.jpg',
+      gallery: ['/images/hardware/case.jpg'],
     },
     {
       title: 'be quiet! Dark Rock 5',
@@ -221,11 +229,7 @@ async function main() {
       stock: 12,
       category: 'Кулеры для процессора',
       imageUrl: '/images/hardware/cpu-cooler.jpg',
-      gallery: [
-        '/images/hardware/cpu-cooler.jpg',
-        '/images/hardware/cpu-cooler-2.jpg',
-        '/images/hardware/cpu-cooler-3.jpg',
-      ],
+      gallery: ['/images/hardware/cpu-cooler.jpg'],
     },
     {
       title: 'DeepCool AK620',
@@ -233,8 +237,8 @@ async function main() {
       price: 39995,
       stock: 14,
       category: 'Кулеры для процессора',
-      imageUrl: '/images/hardware/cpu-cooler-2.jpg',
-      gallery: ['/images/hardware/cpu-cooler-2.jpg', '/images/hardware/cpu-cooler.jpg'],
+      imageUrl: '/images/hardware/cpu-cooler.jpg',
+      gallery: ['/images/hardware/cpu-cooler.jpg'],
     },
     {
       title: 'Corsair iCUE H150i Elite',
@@ -243,7 +247,7 @@ async function main() {
       stock: 6,
       category: 'Системы водяного охлаждения',
       imageUrl: '/images/hardware/liquid-cooling.jpg',
-      gallery: ['/images/hardware/liquid-cooling.jpg', '/images/hardware/liquid-cooling-2.jpg'],
+      gallery: ['/images/hardware/liquid-cooling.jpg'],
     },
     {
       title: 'NZXT Kraken 240',
@@ -251,8 +255,8 @@ async function main() {
       price: 94995,
       stock: 8,
       category: 'Системы водяного охлаждения',
-      imageUrl: '/images/hardware/liquid-cooling-2.jpg',
-      gallery: ['/images/hardware/liquid-cooling-2.jpg', '/images/hardware/liquid-cooling.jpg'],
+      imageUrl: '/images/hardware/liquid-cooling.jpg',
+      gallery: ['/images/hardware/liquid-cooling.jpg'],
     },
   ];
 
