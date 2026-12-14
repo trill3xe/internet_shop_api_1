@@ -26,13 +26,21 @@ export async function getProductReviews(productId) {
     orderBy: { createdAt: 'desc' },
     include: {
       user: {
-        select: { name: true },
+        select: { id: true, name: true },
       },
     },
   });
 }
 
-export async function createProductReview(productId, userId, data) {
+function includeReviewUser() {
+  return {
+    user: {
+      select: { id: true, name: true },
+    },
+  };
+}
+
+export async function createProductReview(productId, userId, data, filenames = []) {
   const id = parseProductId(productId);
   const rating = Number(data.rating);
   const comment = String(data.comment ?? '').trim();
@@ -54,12 +62,9 @@ export async function createProductReview(productId, userId, data) {
         userId,
         rating,
         comment,
+        images: filenames.map((filename) => `/uploads/${filename}`),
       },
-      include: {
-        user: {
-          select: { name: true },
-        },
-      },
+      include: includeReviewUser(),
     });
   } catch (err) {
     if (err?.code === 'P2002') {
@@ -67,4 +72,56 @@ export async function createProductReview(productId, userId, data) {
     }
     throw err;
   }
+}
+
+export async function updateProductReview(productId, reviewId, userId, data, filenames = []) {
+  const id = parseProductId(productId);
+  const parsedReviewId = Number(reviewId);
+  const rating = Number(data.rating);
+  const comment = String(data.comment ?? '').trim();
+
+  if (!Number.isInteger(parsedReviewId) || parsedReviewId <= 0) {
+    throw createError(400, 'Некорректный ID отзыва');
+  }
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw createError(400, 'Оценка должна быть целым числом от 1 до 5');
+  }
+  if (comment.length < 3 || comment.length > 1000) {
+    throw createError(400, 'Комментарий должен содержать от 3 до 1000 символов');
+  }
+
+  const review = await prisma.review.findFirst({
+    where: { id: parsedReviewId, productId: id, userId },
+  });
+  if (!review) {
+    throw createError(404, 'Отзыв не найден или нет прав на его изменение');
+  }
+
+  const updateData = { rating, comment };
+  if (filenames.length) {
+    updateData.images = filenames.map((filename) => `/uploads/${filename}`);
+  }
+
+  return prisma.review.update({
+    where: { id: parsedReviewId },
+    data: updateData,
+    include: includeReviewUser(),
+  });
+}
+
+export async function deleteProductReview(productId, reviewId, userId) {
+  const id = parseProductId(productId);
+  const parsedReviewId = Number(reviewId);
+  if (!Number.isInteger(parsedReviewId) || parsedReviewId <= 0) {
+    throw createError(400, 'Некорректный ID отзыва');
+  }
+
+  const review = await prisma.review.findFirst({
+    where: { id: parsedReviewId, productId: id, userId },
+  });
+  if (!review) {
+    throw createError(404, 'Отзыв не найден или нет прав на его удаление');
+  }
+
+  await prisma.review.delete({ where: { id: parsedReviewId } });
 }

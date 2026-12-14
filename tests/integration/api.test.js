@@ -13,6 +13,7 @@ describe('Integration tests: API', () => {
   let adminAgent;
   let productId;
   let orderId;
+  let reviewId;
 
   beforeAll(async () => {
     await prisma.review.deleteMany();
@@ -147,6 +148,14 @@ describe('Integration tests: API', () => {
     const res = await request(app).get('/api/products');
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.products)).toBe(true);
+    expect(res.body.pagination).toEqual(
+      expect.objectContaining({
+        page: 1,
+        limit: 10,
+        total: expect.any(Number),
+        totalPages: expect.any(Number),
+      })
+    );
   });
 
   test('404: GET /api/products/999999 возвращает 404', async () => {
@@ -157,10 +166,21 @@ describe('Integration tests: API', () => {
   test('201: POST /api/products/:id/reviews создает отзыв', async () => {
     const res = await userAgent
       .post(`/api/products/${productId}/reviews`)
-      .send({ rating: 5, comment: 'Отличный товар, работает быстро.' });
+      .field('rating', '5')
+      .field('comment', 'Отличный товар, работает быстро.')
+      .attach('reviewImages', Buffer.from('review-one'), {
+        filename: 'review-one.jpg',
+        contentType: 'image/jpeg',
+      })
+      .attach('reviewImages', Buffer.from('review-two'), {
+        filename: 'review-two.jpg',
+        contentType: 'image/jpeg',
+      });
     expect(res.status).toBe(201);
     expect(res.body.review.rating).toBe(5);
     expect(res.body.review.user.name).toBe('Buyer');
+    expect(res.body.review.images).toHaveLength(2);
+    reviewId = res.body.review.id;
   });
 
   test('200: GET /api/products/:id/reviews возвращает отзывы', async () => {
@@ -174,6 +194,20 @@ describe('Integration tests: API', () => {
       .post(`/api/products/${productId}/reviews`)
       .send({ rating: 4, comment: 'Повторный отзыв.' });
     expect(res.status).toBe(409);
+  });
+
+  test('200: пользователь изменяет свой отзыв', async () => {
+    const res = await userAgent
+      .put(`/api/products/${productId}/reviews/${reviewId}`)
+      .field('rating', '4')
+      .field('comment', 'Товар хороший, обновленный отзыв.');
+    expect(res.status).toBe(200);
+    expect(res.body.review.rating).toBe(4);
+  });
+
+  test('200: пользователь удаляет свой отзыв', async () => {
+    const res = await userAgent.delete(`/api/products/${productId}/reviews/${reviewId}`);
+    expect(res.status).toBe(200);
   });
 
   test('201: POST /api/orders оформляет заказ пользователем', async () => {

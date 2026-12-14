@@ -31,7 +31,14 @@
     </section>
     <section class="admin-products">
       <h2>Список товаров</h2>
+      <form id="adminProductSearch" class="admin-product-search">
+        <label>Поиск товара
+          <input id="adminSearchInput" type="search" placeholder="Название, категория или описание" />
+        </label>
+        <button type="submit">Найти</button>
+      </form>
       <div id="adminList" class="admin-grid"></div>
+      <div id="adminPagination" class="admin-pagination"></div>
     </section>
     <section class="admin-orders">
       <h2>Заказы клиентов</h2>

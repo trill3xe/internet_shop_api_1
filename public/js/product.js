@@ -7,6 +7,9 @@ const container = document.getElementById('productContainer');
 const params = new URLSearchParams(window.location.search);
 const productId = params.get('id');
 
+let currentUser = null;
+let currentReviews = [];
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -20,7 +23,17 @@ function renderStars(rating) {
   return `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
 }
 
-function renderReviewForm(user) {
+function getUserAlias(userId) {
+  let hash = 2166136261;
+  const value = String(userId);
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+}
+
+function renderReviewForm(user, ownReview) {
   if (!user) {
     return `
       <p class="review-login">
@@ -29,8 +42,12 @@ function renderReviewForm(user) {
     `;
   }
 
+  if (ownReview) {
+    return '<p class="review-login">Вы уже оставили отзыв. Его можно изменить или удалить ниже.</p>';
+  }
+
   return `
-    <form id="reviewForm" class="review-form">
+    <form id="reviewForm" class="review-form" enctype="multipart/form-data">
       <label>
         Оценка
         <select name="rating" required>
@@ -45,13 +62,17 @@ function renderReviewForm(user) {
         Отзыв
         <textarea name="comment" minlength="3" maxlength="1000" placeholder="Что понравилось или не понравилось?" required></textarea>
       </label>
+      <label>
+        Изображения (до 5)
+        <input name="reviewImages" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+      </label>
       <button type="submit">Опубликовать отзыв</button>
       <p id="reviewStatus" role="status"></p>
     </form>
   `;
 }
 
-function renderReviews(reviews) {
+function renderReviews(reviews, user) {
   if (!reviews.length) {
     return '<p class="reviews-empty">Отзывов пока нет. Будьте первым.</p>';
   }
@@ -61,15 +82,26 @@ function renderReviews(reviews) {
       (review) => `
         <article class="review">
           <div class="review-head">
-            <strong>${escapeHtml(review.user.name)}</strong>
+            <strong>${escapeHtml(review.user.name)} ${getUserAlias(review.user.id)}</strong>
             <span class="review-rating" aria-label="Оценка ${review.rating} из 5">
               ${renderStars(review.rating)}
             </span>
           </div>
           <p>${escapeHtml(review.comment)}</p>
+          ${review.images?.length
+            ? `<div class="review-images">${review.images
+                .map((url) => `<img src="${escapeHtml(url)}" alt="Фото отзыва" />`)
+                .join('')}</div>`
+            : ''}
           <time datetime="${review.createdAt}">
             ${new Date(review.createdAt).toLocaleDateString('ru-RU')}
           </time>
+          ${user?.id === review.user.id
+            ? `<div class="review-actions">
+                <button type="button" data-edit-review="${review.id}">Изменить</button>
+                <button type="button" data-delete-review="${review.id}">Удалить</button>
+              </div>`
+            : ''}
         </article>
       `
     )
@@ -80,15 +112,14 @@ function bindReviewForm() {
   const form = document.getElementById('reviewForm');
   if (!form) return;
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
     const status = document.getElementById('reviewStatus');
-    const payload = Object.fromEntries(new FormData(form));
 
     try {
       await apiFetch(`/api/products/${productId}/reviews`, {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: new FormData(form),
       });
       form.reset();
       status.textContent = 'Отзыв опубликован.';
@@ -99,12 +130,75 @@ function bindReviewForm() {
   });
 }
 
+function bindReviewActions() {
+  document.querySelectorAll('[data-edit-review]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const reviewId = Number(button.dataset.editReview);
+      const review = currentReviews.find((item) => item.id === reviewId);
+      if (!review) return;
+
+      const card = button.closest('.review');
+      card.innerHTML = `
+        <form class="review-edit-form" data-review-edit="${review.id}" enctype="multipart/form-data">
+          <label>Оценка
+            <select name="rating" required>
+              ${[5, 4, 3, 2, 1]
+                .map((rating) => `<option value="${rating}" ${review.rating === rating ? 'selected' : ''}>${rating}</option>`)
+                .join('')}
+            </select>
+          </label>
+          <label>Отзыв
+            <textarea name="comment" minlength="3" maxlength="1000" required>${escapeHtml(review.comment)}</textarea>
+          </label>
+          <label>Новые изображения (до 5)
+            <input name="reviewImages" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+          </label>
+          <div class="review-actions">
+            <button type="submit">Сохранить</button>
+            <button type="button" data-cancel-edit>Отмена</button>
+          </div>
+        </form>
+      `;
+
+      card.querySelector('[data-cancel-edit]').addEventListener('click', loadReviews);
+      card.querySelector('[data-review-edit]').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        try {
+          await apiFetch(`/api/products/${productId}/reviews/${review.id}`, {
+            method: 'PUT',
+            body: new FormData(event.target),
+          });
+          showToast('Отзыв изменен');
+          await loadReviews();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-delete-review]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      try {
+        await apiFetch(`/api/products/${productId}/reviews/${button.dataset.deleteReview}`, {
+          method: 'DELETE',
+        });
+        showToast('Отзыв удален');
+        await loadReviews();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  });
+}
+
 async function loadReviews() {
   const reviewsList = document.getElementById('reviewsList');
   const reviewsSummary = document.getElementById('reviewsSummary');
   if (!reviewsList || !reviewsSummary) return;
 
   const { reviews } = await apiFetch(`/api/products/${productId}/reviews`);
+  currentReviews = reviews;
   const average = reviews.length
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
     : 0;
@@ -112,7 +206,15 @@ async function loadReviews() {
   reviewsSummary.textContent = reviews.length
     ? `${average.toFixed(1)} / 5 · ${reviews.length} ${reviews.length === 1 ? 'отзыв' : 'отзывов'}`
     : 'Нет оценок';
-  reviewsList.innerHTML = renderReviews(reviews);
+  reviewsList.innerHTML = renderReviews(reviews, currentUser);
+  bindReviewActions();
+
+  const reviewFormContainer = document.getElementById('reviewFormContainer');
+  if (reviewFormContainer) {
+    const ownReview = reviews.find((review) => review.user.id === currentUser?.id);
+    reviewFormContainer.innerHTML = renderReviewForm(currentUser, ownReview);
+    bindReviewForm();
+  }
 }
 
 async function loadProduct() {
@@ -122,7 +224,10 @@ async function loadProduct() {
   }
 
   const { product } = await apiFetch(`/api/products/${productId}`);
-  const user = await getAuthenticatedUser();
+  currentUser = await getAuthenticatedUser();
+  const reviewResponse = await apiFetch(`/api/products/${productId}/reviews`);
+  currentReviews = reviewResponse.reviews;
+  const ownReview = currentReviews.find((review) => review.user.id === currentUser?.id);
   const gallery = product.gallery?.length
     ? product.gallery
     : product.imageUrl
@@ -173,7 +278,7 @@ async function loadProduct() {
         </div>
         <strong id="reviewsSummary">Загрузка...</strong>
       </div>
-      ${renderReviewForm(user)}
+      <div id="reviewFormContainer">${renderReviewForm(currentUser, ownReview)}</div>
       <div id="reviewsList" class="reviews-list"></div>
     </section>
   `;

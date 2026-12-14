@@ -70,10 +70,29 @@ export function buildProductFilter({ category, search, minPrice, maxPrice } = {}
 }
 
 export async function getAllProducts(query = {}) {
-  return prisma.product.findMany({
-    where: buildProductFilter(query),
-    orderBy: { id: 'asc' },
-  });
+  const page = Math.max(1, Number(query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(query.limit) || 10));
+  const where = buildProductFilter(query);
+
+  const [products, total] = await prisma.$transaction([
+    prisma.product.findMany({
+      where,
+      orderBy: { id: 'asc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return {
+    products,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 }
 
 export async function getProductById(id) {

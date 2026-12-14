@@ -3,8 +3,8 @@ import * as reviewService from '../services/review.service.js';
 
 export async function list(req, res, next) {
   try {
-    const products = await productService.getAllProducts(req.query);
-    return res.status(200).json({ products });
+    const result = await productService.getAllProducts(req.query);
+    return res.status(200).json(result);
   } catch (err) {
     return next(err);
   }
@@ -59,8 +59,39 @@ export async function listReviews(req, res, next) {
 
 export async function createReview(req, res, next) {
   try {
-    const review = await reviewService.createProductReview(req.params.id, req.user.id, req.body);
+    const filenames = req.files?.map((file) => file.filename) || [];
+    const review = await reviewService.createProductReview(
+      req.params.id,
+      req.user.id,
+      req.body,
+      filenames
+    );
     return res.status(201).json({ review });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateReview(req, res, next) {
+  try {
+    const filenames = req.files?.map((file) => file.filename) || [];
+    const review = await reviewService.updateProductReview(
+      req.params.id,
+      req.params.reviewId,
+      req.user.id,
+      req.body,
+      filenames
+    );
+    return res.status(200).json({ review });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function deleteReview(req, res, next) {
+  try {
+    await reviewService.deleteProductReview(req.params.id, req.params.reviewId, req.user.id);
+    return res.status(200).json({ message: 'Отзыв удален' });
   } catch (err) {
     return next(err);
   }

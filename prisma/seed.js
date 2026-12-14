@@ -10,13 +10,13 @@ async function main() {
   await prisma.user.upsert({
     where: { email: 'admin@shop.local' },
     update: {
-      name: 'Admin',
+      name: 'Администратор',
       password: adminPassword,
       role: 'ADMIN',
     },
     create: {
       email: 'admin@shop.local',
-      name: 'Admin',
+      name: 'Администратор',
       password: adminPassword,
       role: 'ADMIN',
     },
@@ -25,13 +25,13 @@ async function main() {
   await prisma.user.upsert({
     where: { email: 'user@shop.local' },
     update: {
-      name: 'Customer',
+      name: 'Демо клиент',
       password: userPassword,
       role: 'USER',
     },
     create: {
       email: 'user@shop.local',
-      name: 'Customer',
+      name: 'Демо клиент',
       password: userPassword,
       role: 'USER',
     },
@@ -48,7 +48,6 @@ async function main() {
       gallery: [
         '/images/hardware/kingston-1.jpg',
         '/images/hardware/kingston-2.jpg',
-        '/images/hardware/kingston-3.jpg',
       ],
     },
     {
@@ -60,8 +59,6 @@ async function main() {
       imageUrl: '/images/hardware/corsair-1.jpg',
       gallery: [
         '/images/hardware/corsair-1.jpg',
-        '/images/hardware/corsair-2.jpg',
-        '/images/hardware/corsair-3.jpg',
       ],
     },
     {
@@ -183,8 +180,8 @@ async function main() {
       price: 64995,
       stock: 9,
       category: 'Жесткие диски',
-      imageUrl: '/images/hardware/hdd.jpg',
-      gallery: ['/images/hardware/hdd.jpg'],
+      imageUrl: '/images/hardware/hdd-2.jpg',
+      gallery: ['/images/hardware/hdd-2.jpg'],
     },
     {
       title: 'Corsair RM850e 850W',
@@ -201,8 +198,8 @@ async function main() {
       price: 74995,
       stock: 8,
       category: 'Блоки питания',
-      imageUrl: '/images/hardware/power-supply.jpg',
-      gallery: ['/images/hardware/power-supply.jpg'],
+      imageUrl: '/images/hardware/power-supply-2.jpg',
+      gallery: ['/images/hardware/power-supply-2.jpg'],
     },
     {
       title: 'NZXT H5 Flow',
@@ -219,8 +216,8 @@ async function main() {
       price: 109995,
       stock: 5,
       category: 'Корпуса',
-      imageUrl: '/images/hardware/case.jpg',
-      gallery: ['/images/hardware/case.jpg'],
+      imageUrl: '/images/hardware/case-2.jpg',
+      gallery: ['/images/hardware/case-2.jpg'],
     },
     {
       title: 'be quiet! Dark Rock 5',
@@ -237,8 +234,8 @@ async function main() {
       price: 39995,
       stock: 14,
       category: 'Кулеры для процессора',
-      imageUrl: '/images/hardware/cpu-cooler.jpg',
-      gallery: ['/images/hardware/cpu-cooler.jpg'],
+      imageUrl: '/images/hardware/cpu-cooler-2.jpg',
+      gallery: ['/images/hardware/cpu-cooler-2.jpg'],
     },
     {
       title: 'Corsair iCUE H150i Elite',
@@ -255,8 +252,8 @@ async function main() {
       price: 94995,
       stock: 8,
       category: 'Системы водяного охлаждения',
-      imageUrl: '/images/hardware/liquid-cooling.jpg',
-      gallery: ['/images/hardware/liquid-cooling.jpg'],
+      imageUrl: '/images/hardware/liquid-cooling-2.jpg',
+      gallery: ['/images/hardware/liquid-cooling-2.jpg'],
     },
   ];
 

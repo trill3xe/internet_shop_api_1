@@ -717,6 +717,66 @@ button {
   line-height: 1.6;
 }
 
+.review-images {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.review-images img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.review-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.review-actions button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.review-actions button[data-delete-review] {
+  border-color: #ecc0c7;
+  color: #b4233a;
+}
+
+.review-edit-form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.review-edit-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.review-edit-form textarea,
+.review-edit-form select,
+.review-edit-form input {
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #bfd4e2;
+  border-radius: 8px;
+}
+
 .review time {
   color: #888;
   font-size: 12px;
@@ -1058,6 +1118,57 @@ button {
   padding-top: 18px;
 }
 
+.admin-product-search {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 22px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-product-search label {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-product-search input {
+  width: 100%;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid #bfd4e2;
+  border-radius: 8px;
+}
+
+.admin-product-search button,
+.admin-pagination button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin-pagination {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.admin-pagination button:disabled {
+  background: #b4bcc4;
+  cursor: not-allowed;
+}
+
 .admin-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -1352,6 +1463,19 @@ button {
     padding: 22px 18px;
   }
 
+  .admin-product-search {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-product-search button {
+    width: 100%;
+  }
+
+  .admin-pagination {
+    flex-wrap: wrap;
+  }
+
   .admin-gallery {
     grid-template-columns: 1fr;
   }
@@ -1363,5 +1487,17 @@ button {
   .toast-container {
     right: 16px;
     bottom: 16px;
+  }
+
+  .review-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .review-actions {
+    flex-direction: column;
+  }
+
+  .review-actions button {
+    width: 100%;
   }
 }

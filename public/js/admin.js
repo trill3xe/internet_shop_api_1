@@ -6,6 +6,12 @@ renderHeader();
 const listEl = document.getElementById('adminList');
 const createForm = document.getElementById('createForm');
 const ordersListEl = document.getElementById('adminOrdersList');
+const productSearchForm = document.getElementById('adminProductSearch');
+const productSearchInput = document.getElementById('adminSearchInput');
+const paginationEl = document.getElementById('adminPagination');
+
+let productPage = 1;
+let productSearch = '';
 
 const orderStatusLabels = {
   PENDING: 'Ожидает подтверждения',
@@ -121,7 +127,13 @@ async function loadProducts() {
   if (!(await checkAdminAccess())) return;
 
   await loadAdminOrders();
-  const { products } = await apiFetch('/api/products');
+  const params = new URLSearchParams({
+    page: String(productPage),
+    limit: '10',
+  });
+  if (productSearch) params.set('search', productSearch);
+
+  const { products, pagination } = await apiFetch(`/api/products?${params}`);
   listEl.innerHTML = products
     .map(
       (p) => `
@@ -177,7 +189,28 @@ async function loadProducts() {
       }
     });
   });
+
+  paginationEl.innerHTML = `
+    <button type="button" data-page="${pagination.page - 1}" ${pagination.page <= 1 ? 'disabled' : ''}>Назад</button>
+    <span>Страница ${pagination.page} из ${pagination.totalPages || 1}</span>
+    <button type="button" data-page="${pagination.page + 1}" ${pagination.page >= pagination.totalPages ? 'disabled' : ''}>Вперед</button>
+  `;
+
+  paginationEl.querySelectorAll('[data-page]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      productPage = Number(button.dataset.page);
+      await loadProducts();
+      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 }
+
+productSearchForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  productSearch = productSearchInput.value.trim();
+  productPage = 1;
+  await loadProducts();
+});
 
 createForm.addEventListener('submit', async (e) => {
   e.preventDefault();

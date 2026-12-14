@@ -1,5 +1,14 @@
 import { apiFetch, clearSession, getAuthenticatedUser, getUser, showToast } from './api.js';
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
 export async function renderHeader() {
   const cachedUser = getUser();
 
@@ -7,7 +16,6 @@ export async function renderHeader() {
   if (!header) return;
 
   function render(user) {
-    const roleLabel = user?.role === 'ADMIN' ? 'Администратор' : 'Клиент';
     header.innerHTML = `
     <nav>
       <a href="/index.html">Каталог</a>
@@ -15,7 +23,7 @@ export async function renderHeader() {
       <a href="/orders.html">Мои заказы</a>
       ${user && user.role === 'ADMIN' ? '<a href="/admin.html">Админка</a>' : ''}
       ${!user ? '<a href="/auth.html">Вход / Регистрация</a>' : ''}
-      <span id="userInfo">${user ? `${user.name} (${roleLabel})` : 'Гость'}</span>
+      <span id="userInfo">${user ? escapeHtml(user.name) : 'Гость'}</span>
       ${user ? '<button type="button" id="logoutBtn">Выйти</button>' : ''}
     </nav>
   `;
