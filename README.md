@@ -112,6 +112,8 @@ GitHub Actions запускается при `push` и `pull_request`, уста�
 
 ## Развертывание
 
+- Публичный Render-сервис: https://internet-shop-api-lzwh.onrender.com
+- Проверка состояния: https://internet-shop-api-lzwh.onrender.com/api/health
 - Render: [render.yaml](./render.yaml).
 - Ubuntu/systemd: [deploy/internet-shop-api.service](./deploy/internet-shop-api.service).
 - Nginx: [deploy/nginx.conf](./deploy/nginx.conf).
@@ -126,15 +128,15 @@ GitHub Actions запускается при `push` и `pull_request`, уста�
 
 ## Публикация на GitHub
 
-Проект пока не привязан к удаленному репозиторию. После подготовки GitHub-репозитория:
+Проект опубликован в репозитории:
+https://github.com/trill3xe/internet_shop_api_1
+
+Для обновления репозитория:
 
 ```powershell
-git init
 git add .
-git commit -m "Prepare Internet Shop API"
-git branch -M main
-git remote add origin https://github.com/<USER>/<REPOSITORY>.git
-git push -u origin main
+git commit -m "Update project"
+git push origin main
 ```
 
 После push GitHub Actions автоматически запустит CI.
@@ -143,10 +145,20 @@ git push -u origin main
 
 Для Render:
 
-1. Создать Blueprint из `render.yaml`.
-2. Указать `CORS_ORIGIN`.
-3. Дождаться применения миграций.
-4. Выполнить `npm run smoke` с URL Render.
+1. Blueprint создан из `render.yaml`.
+2. PostgreSQL и Web Service опубликованы.
+3. Миграции и seed применяются при сборке.
+4. Проверка состояния:
+
+```text
+https://internet-shop-api-lzwh.onrender.com/api/health
+```
+
+Ожидаемый ответ:
+
+```json
+{"status":"ok","database":"connected"}
+```
 
 Для VPS:
 
@@ -156,3 +168,5 @@ git push -u origin main
 4. Установить unit-файл systemd.
 5. Настроить Nginx.
 6. Выполнить smoke-тест.
+
+Адрес VPS ещё не опубликован, поэтому в README он не указан.
