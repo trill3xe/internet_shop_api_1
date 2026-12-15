@@ -12,7 +12,7 @@ services:
         value: production
       - key: DATABASE_URL
         fromDatabase:
-          name: internet-shop-db
+          name: internet_shop_db_Dimash
           property: connectionString
       - key: JWT_SECRET
         generateValue: true

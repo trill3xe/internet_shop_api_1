@@ -129,7 +129,7 @@ GitHub Actions запускается при `push` и `pull_request`, уста�
 ## Публикация на GitHub
 
 Проект опубликован в репозитории:
-https://github.com/trill3xe/internet_shop_api_1
+https://github.com/trill3xe/internet_shop_api_Dimash
 
 Для обновления репозитория:
 
@@ -163,7 +163,7 @@ https://internet-shop-api-lzwh.onrender.com/api/health
 Для VPS:
 
 1. Установить Node.js 22, PostgreSQL и Nginx.
-2. Скопировать проект в `/var/www/internet_shop_api_1`.
+2. Скопировать проект в `/var/www/internet_shop_api_Dimash`.
 3. Создать `.env`.
 4. Установить unit-файл systemd.
 5. Настроить Nginx.

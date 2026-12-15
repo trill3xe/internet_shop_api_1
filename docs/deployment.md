@@ -30,10 +30,10 @@ sudo apt install -y nodejs
 ### Установка проекта
 
 ```bash
-sudo mkdir -p /var/www/internet_shop_api_1
-sudo chown -R www-data:www-data /var/www/internet_shop_api_1
-sudo -u www-data git clone <REPOSITORY_URL> /var/www/internet_shop_api_1
-cd /var/www/internet_shop_api_1
+sudo mkdir -p /var/www/internet_shop_api_Dimash
+sudo chown -R www-data:www-data /var/www/internet_shop_api_Dimash
+sudo -u www-data git clone <REPOSITORY_URL> /var/www/internet_shop_api_Dimash
+cd /var/www/internet_shop_api_Dimash
 sudo -u www-data npm ci
 sudo -u www-data cp .env.example .env
 sudo -u www-data npm run db:generate
